@@ -1,0 +1,103 @@
+{
+  "rendered_images": [
+    {
+      "source": "1.jpg",
+      "output": "1.jpg",
+      "original_size": "860x5767",
+      "rendered_size": "860x5767",
+      "file_bytes": 728839
+    },
+    {
+      "source": "1000x1000-01.jpg",
+      "output": "1000x1000-01.jpg",
+      "original_size": "1000x1000",
+      "rendered_size": "860x860",
+      "file_bytes": 151677
+    },
+    {
+      "source": "1000x1000.jpg",
+      "output": "1000x1000.jpg",
+      "original_size": "1000x1000",
+      "rendered_size": "860x860",
+      "file_bytes": 221643
+    },
+    {
+      "source": "2.jpg",
+      "output": "2.jpg",
+      "original_size": "860x5316",
+      "rendered_size": "860x5316",
+      "file_bytes": 804820
+    },
+    {
+      "source": "3.jpg",
+      "output": "3.jpg",
+      "original_size": "860x2969",
+      "rendered_size": "860x2969",
+      "file_bytes": 467452
+    },
+    {
+      "source": "7710759c-bcd4-4aa1-9358-1fb298f4b5ec.png",
+      "output": "7710759c-bcd4-4aa1-9358-1fb298f4b5ec.png",
+      "original_size": "1150x1368",
+      "rendered_size": "860x1023",
+      "file_bytes": 909458
+    },
+    {
+      "source": "생굴무침 (1).jpg",
+      "output": "생굴무침 (1).jpg",
+      "original_size": "1000x1000",
+      "rendered_size": "860x860",
+      "file_bytes": 137532
+    },
+    {
+      "source": "생굴무침 (2).jpg",
+      "output": "생굴무침 (2).jpg",
+      "original_size": "1000x1000",
+      "rendered_size": "860x860",
+      "file_bytes": 138865
+    },
+    {
+      "source": "생굴무침 (3).jpg",
+      "output": "생굴무침 (3).jpg",
+      "original_size": "1000x1000",
+      "rendered_size": "860x860",
+      "file_bytes": 100757
+    },
+    {
+      "source": "생굴무침 (4).jpg",
+      "output": "생굴무침 (4).jpg",
+      "original_size": "1000x1000",
+      "rendered_size": "860x860",
+      "file_bytes": 169209
+    },
+    {
+      "source": "생굴무침.jpg",
+      "output": "생굴무침.jpg",
+      "original_size": "615x573",
+      "rendered_size": "860x801",
+      "file_bytes": 83980
+    },
+    {
+      "source": "생굴무침01.jpg",
+      "output": "생굴무침01.jpg",
+      "original_size": "1000x800",
+      "rendered_size": "860x688",
+      "file_bytes": 124175
+    },
+    {
+      "source": "생굴무침02.jpg",
+      "output": "생굴무침02.jpg",
+      "original_size": "130x68",
+      "rendered_size": "860x450",
+      "file_bytes": 40050
+    }
+  ],
+  "qa_report": {
+    "passed": true,
+    "issue_count": 0,
+    "warning_count": 0,
+    "issues": [],
+    "warnings": []
+  },
+  "html_file": "output_860/tongyeong_oyster_330g/detail_page_860.html"
+}
