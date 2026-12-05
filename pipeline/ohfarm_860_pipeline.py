@@ -19,6 +19,9 @@ DEFAULT_CONFIG = {
     "required_faq_keywords": ["보관", "섭취", "소비기한", "배송"],
 }
 
+def nl2br(text: str) -> str:
+    return (text or "").replace("\r\n", "\n").replace("\n", "<br>")
+
 def resize_to_860(src_path: Path, dst_path: Path, canvas_width: int = 860) -> dict:
     with Image.open(src_path) as img:
         img = ImageOps.exif_transpose(img)
@@ -69,7 +72,7 @@ def run_qa_checks(payload: dict, rendered_images: list, config: dict = DEFAULT_C
         for word in config["forbidden_words"]:
             if word in text:
                 warnings.append(f"[{label}] 과장/근거 확인 필요 표현 포함: '{word}'")
-        for line in text.split("\n"):
+        for line in text.splitlines():
             if len(line.strip()) > 65:
                 warnings.append(f"[{label}] 모바일(390px) 2~3줄 초과 우려 문장(65자 초과): '{line[:30]}...'")
 
@@ -91,8 +94,9 @@ def run_qa_checks(payload: dict, rendered_images: list, config: dict = DEFAULT_C
     if ("0~5℃" in b12_text) and ("0~5℃" not in b13_text):
         warnings.append("[블록12↔13] 보관 온도(0~5℃) 기준이 FAQ에 동일하게 반영되었는지 확인하세요.")
 
+    expected_prefix = f"{config['canvas_width']}x"
     for item in rendered_images:
-        if not item["rendered_size"].startswith(f"{config['canvas_width']}x"):
+        if not item["rendered_size"].startswith(expected_prefix):
             issues.append(f"[이미지 {item['output']}] 가로 폭 {config['canvas_width']}px 불일치: {item['rendered_size']}")
 
     return {
@@ -106,6 +110,7 @@ def run_qa_checks(payload: dict, rendered_images: list, config: dict = DEFAULT_C
 def build_html_from_payload(payload: dict, rendered_map: dict, config: dict = DEFAULT_CONFIG) -> str:
     blocks = {b["block_no"]: b for b in payload.get("blocks", []) if b.get("enabled")}
     sections_html = []
+    accent_brown = config["accent_brown"]
 
     def img_src(filename: str) -> str:
         stem = Path(filename).stem
@@ -117,73 +122,91 @@ def build_html_from_payload(payload: dict, rendered_map: dict, config: dict = DE
         b1 = blocks[1]
         c1 = b1.get("copy", {})
         fb = b1.get("assets", {}).get("fallback_image", "생굴무침.jpg")
+        eyebrow_1 = c1.get("eyebrow", "")
+        headline_1 = c1.get("headline", "")
+        subheadline_1 = nl2br(c1.get("subheadline", ""))
+        src_1 = img_src(fb)
         sections_html.append(f"""
         <section class="block bg-warm">
-          <span class="eyebrow">{c1.get("eyebrow", "")}</span>
-          <h1 class="hero-title">{c1.get("headline", "")}</h1>
-          <p class="body-txt">{c1.get("subheadline", "").replace("\n", "<br>")}</p>
-          <div class="img-box"><img src="{img_src(fb)}" alt="{c1.get("headline", "")}"></div>
+          <span class="eyebrow">{eyebrow_1}</span>
+          <h1 class="hero-title">{headline_1}</h1>
+          <p class="body-txt">{subheadline_1}</p>
+          <div class="img-box"><img src="{src_1}" alt="{headline_1}"></div>
         </section>""")
 
     if 2 in blocks:
         b2 = blocks[2]
         c2 = b2.get("copy", {})
+        problem_2 = nl2br(c2.get("problem", ""))
+        target_2 = c2.get("target_line", "")
+        bridge_2 = c2.get("solution_bridge", "")
         sections_html.append(f"""
         <section class="block bg-sand">
           <span class="eyebrow">CHECK POINT</span>
-          <h2 class="sec-title">{c2.get("problem", "").replace("\n", "<br>")}</h2>
-          <div class="card"><span class="tag-pill">추천 대상</span><p class="body-txt">{c2.get("target_line", "")}</p></div>
-          <p class="body-txt" style="margin-top:32px;font-weight:700;color:{config["accent_brown"]};">{c2.get("solution_bridge", "")}</p>
+          <h2 class="sec-title">{problem_2}</h2>
+          <div class="card"><span class="tag-pill">추천 대상</span><p class="body-txt">{target_2}</p></div>
+          <p class="body-txt" style="margin-top:32px;font-weight:700;color:{accent_brown};">{bridge_2}</p>
         </section>""")
 
     if 6 in blocks:
         b6 = blocks[6]
         c6 = b6.get("copy", {})
         im6 = b6.get("assets", {}).get("image", "1000x1000.jpg")
+        core_6 = c6.get("core_point", "")
+        ev_6 = c6.get("evidence_line", "")
+        src_6 = img_src(im6)
         sections_html.append(f"""
         <section class="block bg-deep-brown">
           <span class="eyebrow">OHFARM SIGNATURE</span>
-          <h2 class="sec-title">{c6.get("core_point", "")}</h2>
-          <p class="body-txt" style="color:#F8F6F2;">{c6.get("evidence_line", "")}</p>
-          <div class="img-box"><img src="{img_src(im6)}" alt="{c6.get("core_point", "")}"></div>
+          <h2 class="sec-title">{core_6}</h2>
+          <p class="body-txt" style="color:#F8F6F2;">{ev_6}</p>
+          <div class="img-box"><img src="{src_6}" alt="{core_6}"></div>
         </section>""")
 
     if 7 in blocks:
         pts_html = []
         for pt in blocks[7].get("points", []):
             asset_name = pt.get("asset", "").split(" ")[0]
-            img_block = f'<div class="img-box"><img src="{img_src(asset_name)}" alt="{pt.get("title", "")}"></div>' if asset_name else ""
+            pt_code = pt.get("code", "")
+            pt_title = pt.get("title", "")
+            pt_desc = nl2br(pt.get("desc", ""))
+            pt_src = img_src(asset_name)
+            img_block = f'<div class="img-box"><img src="{pt_src}" alt="{pt_title}"></div>' if asset_name else ""
             pts_html.append(f"""
             <div style="margin-top:48px;">
-              <div class="point-num">POINT {pt.get("code", "")}</div>
-              <h3 class="sub-title">{pt.get("title", "")}</h3>
-              <p class="body-txt">{pt.get("desc", "")}</p>
+              <div class="point-num">POINT {pt_code}</div>
+              <h3 class="sub-title">{pt_title}</h3>
+              <p class="body-txt">{pt_desc}</p>
               {img_block}
             </div>""")
+        joined_pts = "".join(pts_html)
         sections_html.append(f"""
         <section class="block bg-white">
           <span class="eyebrow">KEY SELLING POINTS</span>
           <h2 class="sec-title">한 젓가락만 집어도 다른 이유</h2>
-          {"".join(pts_html)}
+          {joined_pts}
         </section>""")
 
     if 8 in blocks:
         b8 = blocks[8]
         c8 = b8.get("copy", {})
         im8 = b8.get("assets", {}).get("image", "생굴무침 (2).jpg")
+        title_8 = c8.get("title", "")
+        body_8 = nl2br(c8.get("body", ""))
+        src_8 = img_src(im8)
         sections_html.append(f"""
         <section class="block bg-warm">
           <span class="eyebrow">PRODUCER STORY</span>
-          <h2 class="sec-title">{c8.get("title", "")}</h2>
-          <p class="body-txt">{c8.get("body", "").replace("\n", "<br>")}</p>
-          <div class="img-box"><img src="{img_src(im8)}" alt="{c8.get("title", "")}"></div>
+          <h2 class="sec-title">{title_8}</h2>
+          <p class="body-txt">{body_8}</p>
+          <div class="img-box"><img src="{src_8}" alt="{title_8}"></div>
         </section>""")
 
     if 9 in blocks:
-        steps_html = "".join([
-            f'<div class="step-item"><span class="step-badge">0{i+1}</span><p class="body-txt">{st}</p></div>'
-            for i, st in enumerate(blocks[9].get("steps", []))
-        ])
+        steps_list = []
+        for idx, st in enumerate(blocks[9].get("steps", [])):
+            steps_list.append(f'<div class="step-item"><span class="step-badge">0{idx + 1}</span><p class="body-txt">{st}</p></div>')
+        steps_html = "".join(steps_list)
         sections_html.append(f"""
         <section class="block bg-sand">
           <span class="eyebrow">PROCESS</span>
@@ -195,37 +218,45 @@ def build_html_from_payload(payload: dict, rendered_map: dict, config: dict = DE
         b10 = blocks.get(10, {})
         b11 = blocks.get(11, {})
         im10 = b10.get("assets", {}).get("image", "")
-        img_10 = f'<div class="img-box" style="max-width:540px;margin:32px auto;"><img src="{img_src(im10)}" alt="구성품"></div>' if im10 else ""
-        rec_html = "".join([f'<p class="body-txt" style="margin-bottom:12px;">{r}</p>' for r in b11.get("recipes", [])])
+        src_10 = img_src(im10)
+        img_10 = f'<div class="img-box" style="max-width:540px;margin:32px auto;"><img src="{src_10}" alt="구성품"></div>' if im10 else ""
+        rec_list = [f'<p class="body-txt" style="margin-bottom:12px;">{r}</p>' for r in b11.get("recipes", [])]
+        rec_html = "".join(rec_list)
+        spec_10 = b10.get("copy", {}).get("spec_summary", "상품 구성 및 활용법")
+        notice_11 = b11.get("notice", "")
         sections_html.append(f"""
         <section class="block bg-white">
           <span class="eyebrow">OPTION & RECIPE</span>
-          <h2 class="sec-title">{b10.get("copy", {}).get("spec_summary", "상품 구성 및 활용법")}</h2>
+          <h2 class="sec-title">{spec_10}</h2>
           {img_10}
           <div class="card bg-warm">
             <h3 class="sub-title">추천 활용법</h3>
             {rec_html}
-            <p class="sub-txt" style="margin-top:16px;">{b11.get("notice", "")}</p>
+            <p class="sub-txt" style="margin-top:16px;">{notice_11}</p>
           </div>
         </section>""")
 
     if 12 in blocks:
         b12 = blocks[12]
+        pkg_12 = b12.get("packaging", "")
+        stor_12 = b12.get("storage_single_source", "")
         sections_html.append(f"""
         <section class="block bg-sand">
           <span class="eyebrow">PACKAGING & STORAGE</span>
           <h2 class="sec-title">포장 및 보관·섭취 안내</h2>
           <div class="card">
-            <p class="body-txt"><strong>포장:</strong> {b12.get("packaging", "")}</p>
-            <p class="body-txt" style="margin-top:20px;"><strong>보관·섭취:</strong> {b12.get("storage_single_source", "")}</p>
+            <p class="body-txt"><strong>포장:</strong> {pkg_12}</p>
+            <p class="body-txt" style="margin-top:20px;"><strong>보관·섭취:</strong> {stor_12}</p>
           </div>
         </section>""")
 
     if 13 in blocks:
-        faq_html = "".join([
-            f'<div class="faq-item"><div class="faq-q">{item.get("q", "")}</div><p class="body-txt">{item.get("a", "")}</p></div>'
-            for item in blocks[13].get("items", [])
-        ])
+        faq_list = []
+        for item in blocks[13].get("items", []):
+            q_txt = item.get("q", "")
+            a_txt = nl2br(item.get("a", ""))
+            faq_list.append(f'<div class="faq-item"><div class="faq-q">{q_txt}</div><p class="body-txt">{a_txt}</p></div>')
+        faq_html = "".join(faq_list)
         sections_html.append(f"""
         <section class="block bg-white">
           <span class="eyebrow">FAQ</span>
@@ -234,10 +265,8 @@ def build_html_from_payload(payload: dict, rendered_map: dict, config: dict = DE
         </section>""")
 
     if 14 in blocks:
-        rows_html = "".join([
-            f'<tr><th>{k}</th><td>{v}</td></tr>'
-            for k, v in blocks[14].get("items", {}).items()
-        ])
+        rows_list = [f'<tr><th>{k}</th><td>{v}</td></tr>' for k, v in blocks[14].get("items", {}).items()]
+        rows_html = "".join(rows_list)
         sections_html.append(f"""
         <section class="block bg-warm">
           <span class="eyebrow">PRODUCT INFO</span>
@@ -246,7 +275,8 @@ def build_html_from_payload(payload: dict, rendered_map: dict, config: dict = DE
         </section>""")
 
     if 15 in blocks:
-        li_html = "".join([f'<li>{n}</li>' for n in blocks[15].get("notices", [])])
+        li_list = [f'<li>{n}</li>' for n in blocks[15].get("notices", [])]
+        li_html = "".join(li_list)
         sections_html.append(f"""
         <section class="block bg-white">
           <span class="eyebrow">NOTICE</span>
@@ -255,20 +285,25 @@ def build_html_from_payload(payload: dict, rendered_map: dict, config: dict = DE
         </section>""")
 
     if 16 in blocks:
-        c16 = blocks[16].get("copy", {})
+        c16 = b16_copy = blocks[16].get("copy", {})
+        closing_16 = c16_copy.get("closing_line", "")
+        benefit_16 = c16_copy.get("benefit_note", "")
         sections_html.append(f"""
         <section class="block bg-deep-green" style="text-align:center;">
           <span class="eyebrow">OHFARM</span>
-          <h2 class="sec-title">{c16.get("closing_line", "")}</h2>
-          <p class="body-txt" style="color:#E8D7C8;">{c16.get("benefit_note", "")}</p>
+          <h2 class="sec-title">{closing_16}</h2>
+          <p class="body-txt" style="color:#E8D7C8;">{benefit_16}</p>
         </section>""")
+
+    product_title = payload.get("pre_render_lock", {}).get("product_name", "상세페이지")
+    body_sections = "".join(sections_html)
 
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{payload.get("pre_render_lock", {}).get("product_name", "상세페이지")}</title>
+<title>{product_title}</title>
 <style>
   @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -307,7 +342,7 @@ def build_html_from_payload(payload: dict, rendered_map: dict, config: dict = DE
 </head>
 <body>
 <div class="canvas-860">
-{"".join(sections_html)}
+{body_sections}
 </div>
 </body>
 </html>"""
