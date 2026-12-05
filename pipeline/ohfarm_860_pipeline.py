@@ -284,10 +284,10 @@ def build_html_from_payload(payload: dict, rendered_map: dict, config: dict = DE
           <ul class="notice-list">{li_html}</ul>
         </section>""")
 
-    if 16 in blocks:
-        c16 = b16_copy = blocks[16].get("copy", {})
-        closing_16 = c16_copy.get("closing_line", "")
-        benefit_16 = c16_copy.get("benefit_note", "")
+  if 16 in blocks:
+        b16_copy = blocks[16].get("copy", {})
+        closing_16 = b16_copy.get("closing_line", "")
+        benefit_16 = b16_copy.get("benefit_note", "")
         sections_html.append(f"""
         <section class="block bg-deep-green" style="text-align:center;">
           <span class="eyebrow">OHFARM</span>
