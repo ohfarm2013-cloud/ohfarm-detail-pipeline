@@ -1,0 +1,124 @@
+{
+  "schema_version": "2026.12.06-v2",
+  "brand": "오팜 (OHFARM)",
+  "channel": "naver_smartstore",
+  "render_spec": {
+    "canvas_width_px": 860,
+    "mobile_preview_width_px": 390,
+    "font_min_body_px": 30,
+    "font_min_sub_px": 26,
+    "section_gap_px": 84,
+    "color_theme": {
+      "bg_primary": "#F8F6F2",
+      "bg_secondary": "#EFECE6",
+      "bg_card": "#FFFFFF",
+      "text_primary": "#222222",
+      "text_secondary": "#5A5A5A",
+      "accent_primary": "#6E3B23",
+      "accent_secondary": "#233D2E"
+    }
+  },
+  "pre_render_lock": {
+    "product_name": "통영 앞바다 30년 전통 비법 양념 생굴무침 330g",
+    "one_line_intro": "씻거나 양념할 필요 없이, 봉투 째 꺼내 바로 즐기는 밥도둑 2인분",
+    "target_audience": "제철 굴 요리는 먹고 싶지만 손질과 양념 배합이 번거로우셨던 분",
+    "cumulative_sales_krw": 0,
+    "has_sales_evidence": false,
+    "has_valid_certification": false,
+    "five_star_review_count": 0,
+    "has_production_assets": true,
+    "has_options": false,
+    "has_cta_event": true
+  },
+  "blocks": [
+    {
+      "block_no": 1,
+      "name": "첫 화면 후킹",
+      "enabled": true,
+      "assets": {
+        "motion_gif": "video_1_cropped_5mb.gif",
+        "fallback_image": "생굴무침.jpg"
+      },
+      "copy": {
+        "eyebrow": "통영 앞바다 갓 채취 · 30년 전통 비법 양념",
+        "headline": "탱글하게 터지는 바다의 우유, 통영 생굴무침 330g",
+        "subheadline": "씻거나 양념할 필요 없이, 봉투 째 꺼내 바로 즐기는 밥도둑 2인분"
+      }
+    },
+    {
+      "block_no": 2,
+      "name": "문제제기 및 해결방안 개요",
+      "enabled": true,
+      "assets": {
+        "image": "생굴무침 (1).jpg"
+      },
+      "copy": {
+        "problem": "생굴 사서 일일이 씻고, 비린내 잡고, 양념 맞추다 지치셨나요?",
+        "target_line": "이런 분께 추천합니다: 제철 굴 요리는 먹고 싶지만 손질과 양념 배합이 번거로우셨던 분",
+        "solution_bridge": "그래서 오팜은 통영 산지 생굴에 30년 비법 양념을 더해 330g 한 팩에 담았습니다."
+      }
+    },
+    {
+      "block_no": 3,
+      "name": "판매누적 수량·매출",
+      "enabled": false,
+      "skip_reason": "실데이터 없음 또는 누적매출 1,000만원 이하 기준 적용 자동 생략"
+    },
+    {
+      "block_no": 4,
+      "name": "인증·수상내역",
+      "enabled": false,
+      "skip_reason": "증빙 서류 및 유효기간 확인 전 자동 생략"
+    },
+    {
+      "block_no": 5,
+      "name": "리뷰 강조",
+      "enabled": false,
+      "skip_reason": "5점 리뷰 10개 이하 기준 적용 자동 생략"
+    },
+    {
+      "block_no": 6,
+      "name": "셀링포인트 이미지 광고판",
+      "enabled": true,
+      "assets": {
+        "image": "1000x1000.jpg"
+      },
+      "copy": {
+        "core_point": "30년 전통 비법 양념 × 통영 햇생굴",
+        "evidence_line": "100% 국내산 고춧가루와 신선한 쪽파·청양고추로 버무려 비린맛 없이 깔끔한 감칠맛"
+      }
+    },
+    {
+      "block_no": 7,
+      "name": "셀링포인트 7-1~7-3 + 맛 시각화",
+      "enabled": true,
+      "points": [
+        {
+          "code": "7-1",
+          "title": "통영 앞바다에서 채취한 탱글탱글한 알굴 선별",
+          "desc": "씨알이 굵고 신선한 통영 산지 생굴만 엄선해 입안 가득 퍼지는 진한 바다 풍미를 살렸습니다.",
+          "asset": "1000x1000-01.jpg"
+        },
+        {
+          "code": "7-2",
+          "title": "100% 국내산 고춧가루·채소 30년 비법 양념",
+          "desc": "텁텁함 없이 깔끔하게 떨어지는 매콤달콤한 황금비율 양념이 굴 본연의 고소함을 끌어올립니다.",
+          "asset": "생굴무침 (1).jpg"
+        },
+        {
+          "code": "7-3",
+          "title": "조리 없이 3분 완성, 식탁 위 만능 밥도둑",
+          "desc": "알배추 쌈, 따뜻한 흰쌀밥 비빔, 삶은 돼지고기 수육 곁들임까지 개봉 즉시 근사한 한 상이 됩니다.",
+          "asset": "2.jpg (수육·배추 쌈 연출 컷)"
+        }
+      ]
+    },
+    {
+      "block_no": 8,
+      "name": "브랜드·생산자 스토리",
+      "enabled": true,
+      "assets": {
+        "image": "생굴무침 (2).jpg"
+      },
+      "copy": {
+        "title": "SINCE 1995, 30년 한 길 전통 양념의 깊이

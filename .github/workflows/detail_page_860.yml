@@ -1,0 +1,69 @@
+name: OHFARM 860px Detail Page Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      product_json:
+        description: "상품 입력 JSON 경로"
+        required: true
+        default: "inputs/tongyeong_oyster_330g/ohfarm_tongyeong_oyster_330g_pipeline.json"
+      assets_dir:
+        description: "원본 이미지/영상 폴더 경로"
+        required: true
+        default: "inputs/tongyeong_oyster_330g/assets"
+      out_dir:
+        description: "결과물 출력 폴더 경로"
+        required: true
+        default: "output_860/tongyeong_oyster_330g"
+  push:
+    branches:
+      - main
+    paths:
+      - "inputs/**"
+      - "pipeline/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build-detail-page:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install Pillow
+
+      - name: Run 860px image resize, HTML assembly and QA pipeline
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python pipeline/ohfarm_860_pipeline.py             --json "${{ github.event.inputs.product_json || 'inputs/tongyeong_oyster_330g/ohfarm_tongyeong_oyster_330g_pipeline.json' }}"             --assets-dir "${{ github.event.inputs.assets_dir || 'inputs/tongyeong_oyster_330g/assets' }}"             --out-dir "${{ github.event.inputs.out_dir || 'output_860/tongyeong_oyster_330g' }}"
+
+      - name: Upload 860px output artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ohfarm-860px-detail-page
+          path: output_860/
+          retention-days: 30
+
+      - name: Commit generated HTML & QA report to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output_860/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: generate 860px detail page and QA report"
+            git push
+          else
+            echo "No output changes to commit."
+          fi
